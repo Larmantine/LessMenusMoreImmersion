@@ -96,6 +96,10 @@ namespace LessMenusMoreImmersion.Constants
         /// </summary>
         public static List<string> AllOptions => OptionFeatureMap.Keys.ToList();
 
+        /// <summary>Features only a town scene holds (a castle has no smith, market, arena or tavern to walk to).</summary>
+        public static bool IsTownOnlyFeature(string feature) =>
+            feature == Features.Smithy || feature == Features.Trade || feature == Features.Arena || feature == Features.Backstreet;
+
         /// <summary>
         /// Returns a player-facing localized name for a feature, used in discovery/escort messages.
         /// </summary>

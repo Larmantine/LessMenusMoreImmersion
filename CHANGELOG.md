@@ -5,6 +5,18 @@ All notable changes to **Less Menus, More Immersion** are documented in this fil
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project loosely adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — 1.7.4
+
+Built, not yet checked in game. From player reports on Nexus (`docs/notes/nexus-feedback.md`).
+
+### Added
+- **"Lock settlement menus until explored"** (MCM, General; on by default). Off: every menu shortcut works as in the base game, recruiting needs no arrangement and portraits need no introduction, while street events, feasts, court, castle life, the camp and standing stay on. For players short on time.
+
+### Fixed
+- Guards, castellans and masters-at-arms judge you as their own people would, not as the settlement's founders would: imperial guards in a conquered town no longer sneer at imperials. Townsfolk and notables stay local. (`Contacts/SpeakerCulture.cs`)
+- Castle yard bouts are one on one: companions stand aside for the bout, so they no longer join in, and your opponent no longer goes for them.
+- Castles never lock a smithy, market or arena: with Castle Market Towns the castle smithy could not be discovered, because a castle scene has no smith to walk to.
+
 ## [1.7.3] - 2026-11-19
 
 ### Fixed

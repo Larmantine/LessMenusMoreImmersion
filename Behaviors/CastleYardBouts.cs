@@ -59,6 +59,7 @@ namespace LessMenusMoreImmersion.Behaviors
             public readonly List<Agent> Watchers = new List<Agent>();
             public readonly List<Agent> Crowd = new List<Agent>();   // borrowed from the yard
             public Agent.OnAgentHealthChangedDelegate? Guard;
+            public readonly Dictionary<Agent, Team> Benched = new Dictionary<Agent, Team>();   // your companions, stood aside
         }
 
         private static readonly string[] Cheers = { "act_cheer_1", "act_cheer_2", "act_cheer_3", "act_cheer_4", "act_cheering_low_01", "act_cheering_high_01" };
@@ -350,6 +351,7 @@ namespace LessMenusMoreImmersion.Behaviors
                 foe.Health = foe.HealthLimit;
                 b.FoeDownAt = Math.Max(5f, foe.HealthLimit * 0.12f);
                 Guard(b);
+                Bench(mission, b);
                 _bout = b;
 
                 GatherCrowd(mission, b);
@@ -446,10 +448,57 @@ namespace LessMenusMoreImmersion.Behaviors
             }
         }
 
+        /// <summary>
+        /// One on one: whoever else stands on your side steps out of it. A follower fights any enemy of his team within
+        /// a few paces (vanilla's FollowAgentBehavior) and the fight handler makes your opponent your team's enemy, so a
+        /// companion left on your team joins in armed, and is fair game to the man you're fighting. Off the team for the
+        /// bout, he is neither. Called every tick of the bout, so one who walks in late stands aside too.
+        /// </summary>
+        private static void Bench(Mission mission, Bout b)
+        {
+            var main = Agent.Main;
+            var side = mission.PlayerTeam;
+            if (main == null || side == null) return;
+            List<Agent>? aside = null;
+            foreach (var a in mission.Agents)
+            {
+                if (a == main || a == b.Foe || !a.IsHuman || !a.IsActive() || a.Team != side) continue;
+                (aside ??= new List<Agent>()).Add(a);
+            }
+            if (aside == null) return;
+            foreach (var a in aside)
+            {
+                try
+                {
+                    if (!b.Benched.ContainsKey(a))
+                    {
+                        b.Benched[a] = a.Team;
+                        LmmiLog.Info($"Castle: {a.Name} stands aside for the bout.");
+                    }
+                    // A team of no side, built the way the fight handler itself rebuilds teams after a fight.
+                    a.SetTeam(new Team(MBTeam.InvalidTeam, BattleSideEnum.None, mission), true);
+                    a.SetWatchState(Agent.WatchState.Patrolling);
+                    a.InvalidateTargetAgent();
+                }
+                catch (Exception ex) { LmmiLog.Error("Castle: standing a companion aside threw", ex); }
+            }
+        }
+
+        private static void Unbench(Bout b)
+        {
+            foreach (var kv in b.Benched)
+            {
+                try { if (kv.Key.IsActive()) kv.Key.SetTeam(kv.Value, true); }
+                catch (Exception ex) { LmmiLog.Error("Castle: bringing a companion back threw", ex); }
+            }
+            b.Benched.Clear();
+        }
+
         private void TickBout(Mission mission)
         {
             var b = _bout;
             if (b == null || b.Ended) return;
+            if (!b.Ending) Bench(mission, b);
             var handler = mission.GetMissionBehavior<MissionFightHandler>();
             if (!b.Ending)
             {
@@ -478,7 +527,9 @@ namespace LessMenusMoreImmersion.Behaviors
 
         private TextObject CheerLine(Bout b)
         {
-            bool foreign = _castle?.Culture != null && _castle.Culture != Hero.MainHero.Culture;
+            // The crowd is the garrison: its own people against yours, not the castle's founders'.
+            var theirs = SpeakerCulture.OfGarrison(_castle, b.Foe);
+            bool foreign = theirs != null && theirs != Hero.MainHero.Culture && !SpeakerCulture.RulersArePlayersPeople(_castle);
             var options = new List<TextObject>
             {
                 new TextObject("{=lmmi_castle_cheer_1}Hit him! Hit him!"),
@@ -512,6 +563,7 @@ namespace LessMenusMoreImmersion.Behaviors
             b.Ended = true;
             if (_bout == b) _bout = null;
             Unguard(b);
+            Unbench(b);
             var main = Agent.Main;
             var foe = b.Foe;
             var castle = _castle;
@@ -665,8 +717,7 @@ namespace LessMenusMoreImmersion.Behaviors
                 {
                     if (!TalkingTo(_master)) return false;
                     var castle = _castle!;
-                    bool resent = castle.Culture != Hero.MainHero.Culture
-                                  && CultureRelations.Multiplier(castle.Culture?.StringId, Hero.MainHero.Culture?.StringId) > 0f;
+                    bool resent = SpeakerCulture.GarrisonResentment(castle) > 0f;
                     var heardAt = ChampionElsewhere();
                     var line = (LostToday
                         ? Flavor.Pick("{=lmmi_castle_master_beaten}Still standing? Good. No more bouts for you today — come back tomorrow and start from the bottom.",

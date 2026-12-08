@@ -18,6 +18,7 @@ namespace LessMenusMoreImmersion.Settings
     {
         // ---- Defaults ----
         public const bool DefaultEnableDynamicDiscovery = true;
+        public const bool DefaultLockSettlementMenus = true;
         public const bool DefaultShowDiscoveryMessages = true;
         public const int DefaultGuideCostBase = 500;
         public const int DefaultVillageArrangementCost = 200;
@@ -55,6 +56,7 @@ namespace LessMenusMoreImmersion.Settings
         static LmmiSettingsProvider()
         {
             _values["EnableDynamicDiscovery"] = DefaultEnableDynamicDiscovery;
+            _values["LockSettlementMenus"] = DefaultLockSettlementMenus;
             _values["ShowDiscoveryMessages"] = DefaultShowDiscoveryMessages;
             _values["GuideCostBase"] = DefaultGuideCostBase;
             _values["VillageArrangementCost"] = DefaultVillageArrangementCost;
@@ -96,6 +98,7 @@ namespace LessMenusMoreImmersion.Settings
 
         // ---- Public getters used by the rest of the mod ----
         public static bool EnableDynamicDiscovery => Get<bool>("EnableDynamicDiscovery");
+        public static bool LockSettlementMenus => Get<bool>("LockSettlementMenus");
         public static bool ShowDiscoveryMessages => Get<bool>("ShowDiscoveryMessages");
         public static int GuideCostBase => Get<int>("GuideCostBase");
         public static int VillageArrangementCost => Get<int>("VillageArrangementCost");
@@ -204,6 +207,15 @@ namespace LessMenusMoreImmersion.Settings
             {
                 group.SetGroupOrder(0);
                 var order = 0;
+
+                group.AddBool(
+                    "LockSettlementMenus",
+                    "Lock settlement menus until explored",
+                    new MCM.Common.ProxyRef<bool>(
+                        () => Get<bool>("LockSettlementMenus"),
+                        v => Set("LockSettlementMenus", v)),
+                    b => b.SetOrder(order++)
+                        .SetHintText("ON (default): menu shortcuts in a settlement you don't know stay locked until you walk there, ask the way or pay a guide; recruiting needs an arrangement; you must have met someone to use their portrait. OFF: every menu shortcut works as in the base game. Street events, feasts, court, castle life, the camp and standing all stay on. For players short on time."));
 
                 group.AddBool(
                     "EnableDynamicDiscovery",

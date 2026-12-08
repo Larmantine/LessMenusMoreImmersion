@@ -606,6 +606,7 @@ namespace LessMenusMoreImmersion.Behaviors
         public bool HasAccessToSettlement(Settlement settlement)
         {
             if (settlement == null) { AccessLog("HasAccessToSettlement: settlement null → true"); return true; }
+            if (!LmmiSettingsProvider.LockSettlementMenus) return true;
 
             var playerClan = Clan.PlayerClan;
             if (playerClan == null) { AccessLog("HasAccessToSettlement: playerClan null → true"); return true; }
@@ -644,6 +645,9 @@ namespace LessMenusMoreImmersion.Behaviors
         {
             if (settlement == null) return true;
             if (HasAccessToSettlement(settlement)) return true;
+            // A castle has no smith, market or arena to walk to. Where another mod adds one to the castle menu
+            // (Castle Market Towns), there is nothing to discover, so it is never locked.
+            if (settlement.IsCastle && SettlementMenuOptions.IsTownOnlyFeature(feature)) return true;
 
             var settlementId = settlement.Id.ToString();
             if (settlementsFeaturesAccessed == null) return false;

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LessMenusMoreImmersion.Settings;
+using System;
 using System.Linq;
 using HarmonyLib;
 using LessMenusMoreImmersion.Constants;
@@ -33,6 +34,7 @@ namespace LessMenusMoreImmersion.Behaviors
                 ResetMargins(__instance);
 
                 if (__instance.ActionButtonsList == null) return;
+                if (!LmmiSettingsProvider.LockSettlementMenus) { __instance.ActionButtonsList.IsVisible = true; return; }
 
                 var settlement = Settlement.CurrentSettlement;
                 Hero? targetHero = GetHeroFromWidget(item, settlement);

@@ -28,10 +28,8 @@ namespace LessMenusMoreImmersion.Behaviors
         private static bool AtWarWithYou(Settlement s) =>
             s.MapFaction != null && Hero.MainHero.MapFaction != null && FactionManager.IsAtWarAgainstFaction(s.MapFaction, Hero.MainHero.MapFaction);
 
-        private static bool Resents(Settlement s) =>
-            s.Culture != null && s.Culture != Hero.MainHero.Culture
-            && CultureRelations.Multiplier(s.Culture.StringId, Hero.MainHero.Culture?.StringId) > 0f
-            && LmmiSettingsProvider.ForeignerPrejudicePercent > 0;
+        /// <summary>The garrison's own people against yours (not the castle's founders': see SpeakerCulture).</summary>
+        private static bool Resents(Settlement s) => SpeakerCulture.GarrisonResentment(s) > 0f;
 
         /// <summary>Your own, the realm's own, the lord's friend, or a name the castle knows.</summary>
         private static bool Trusts(Settlement castle)
@@ -358,9 +356,8 @@ namespace LessMenusMoreImmersion.Behaviors
                 return false;
             }
             if (sameRealm || friend || known) return true;
-            float resentment = CultureRelations.Multiplier(castle.Culture?.StringId, Hero.MainHero.Culture?.StringId)
-                               * LmmiSettingsProvider.ForeignerPrejudicePercent / 100f;
-            refusal = (resentment > 0f && castle.Culture != Hero.MainHero.Culture
+            float resentment = SpeakerCulture.GarrisonResentment(castle);
+            refusal = (resentment > 0f
                 ? Flavor.Pick("{=lmmi_castle_vets_foreign}The garrison isn't for hire — least of all to a {DEMONYM}.",
                         "{=lmmi_castle_vets_foreign_2}Our soldiers, serving a {DEMONYM}? Not while I keep this castle.",
                         "{=lmmi_castle_vets_foreign_3}The garrison serves this castle, not some passing {DEMONYM}.")
@@ -426,8 +423,7 @@ namespace LessMenusMoreImmersion.Behaviors
                     if (!TalkingTo(_castellan)) return false;
                     var castle = _castle!;
                     var owner = castle.OwnerClan?.Leader;
-                    bool resent = castle.Culture != Hero.MainHero.Culture
-                                  && CultureRelations.Multiplier(castle.Culture?.StringId, Hero.MainHero.Culture?.StringId) > 0f;
+                    bool resent = Resents(castle);
                     var line = (castle.OwnerClan == Clan.PlayerClan
                         ? Flavor.Pick("{=lmmi_castle_castellan_owner}My {?PLAYER.GENDER}lady{?}lord{\\?}. The garrison stands ready. What do you need?",
                         "{=lmmi_castle_castellan_owner_2}My {?PLAYER.GENDER}lady{?}lord{\\?}. All's well at {CASTLE}. What are your orders?",

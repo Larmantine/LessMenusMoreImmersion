@@ -50,10 +50,10 @@ namespace LessMenusMoreImmersion.Behaviors
             if (settlement.OwnerClan == Clan.PlayerClan || settlement.MapFaction?.Leader == player) return GuardTone.Vanilla;
 
             int tier = Clan.PlayerClan?.Tier ?? 0;
-            if (settlement.Culture == player.Culture) return tier >= 4 ? GuardTone.KinOfStanding : GuardTone.Kin;
+            // The guard's own people, not the town's founders: a conquered town is garrisoned by its conquerors.
+            if (SpeakerCulture.OfGarrison(settlement) == player.Culture) return tier >= 4 ? GuardTone.KinOfStanding : GuardTone.Kin;
 
-            float resentment = CultureRelations.Multiplier(settlement.Culture?.StringId, player.Culture?.StringId)
-                               * LmmiSettingsProvider.ForeignerPrejudicePercent / 100f;
+            float resentment = SpeakerCulture.GarrisonResentment(settlement);
             if (tier >= 4 || resentment <= 0f) return GuardTone.GrudgingRespect;
             if (TownStandingBehavior.Get(settlement) >= 10f) return GuardTone.WordOfDeeds;
             return GuardTone.Contempt;

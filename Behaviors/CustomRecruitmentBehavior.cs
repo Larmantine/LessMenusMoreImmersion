@@ -332,6 +332,7 @@ namespace LessMenusMoreImmersion.Behaviors
         private bool ShouldAutoUnlockRecruitment(Settlement settlement)
         {
             if (settlement == null) return false;
+            if (!LmmiSettingsProvider.LockSettlementMenus) return true;
 
             var playerClan = Clan.PlayerClan;
             if (playerClan == null) return false;
