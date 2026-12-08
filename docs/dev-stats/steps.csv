@@ -1,0 +1,3 @@
+step_id,date,phase,step,lead_model,lead_tool,iterations,iteration_causes,wall_min,outcome,evidence
+meta-harness-01,2026-12-08,meta,Adopt agent-harness-v2 (D-001 D-002),claude-fable-5-2,Claude Code desktop,1,,,done,docs/harness.md
+F1-feedback-01,2026-12-08,1.7.4,Nexus feedback fixes N1 N2 N5 N7 (D-004),claude-fable-5-2,Claude Code desktop,1,minor: use vanilla no-side team pattern instead of Team.Invalid,,partial,docs/notes/nexus-feedback.md

@@ -1,0 +1,41 @@
+{
+  "_comment": "One place for paths and worker tools. Edit this file, not the scripts.",
+  "paths": {
+    "state": "docs/STATE.md",
+    "principles_index": "docs/principles/README.md",
+    "retros_dir": ".claude/retros",
+    "hook_state_dir": ".claude/hook-state",
+    "usage_csv": "docs/dev-stats/usage.csv",
+    "artifacts_dir": "artifacts",
+    "decisions_ledger": ".claude/decisions/ledger.md",
+    "decisions_index": ".claude/decisions/INDEX.md"
+  },
+  "wrapper": "scripts/run_agent.py",
+  "quota_warn_percent": 50,
+  "quota_cache_minutes": 30,
+  "paperwork_files": ["docs/STATE.md", "docs/progress-log.md"],
+  "paperwork_globs": [".claude/retros/*.md"],
+  "non_code_prefixes": ["docs/", ".claude/", "artifacts/"],
+  "non_code_suffixes": [".md", ".csv", ".txt"],
+  "worker_commands": ["codex"],
+  "tools": {
+    "codex": {
+      "label": "Codex CLI",
+      "exe": "codex",
+      "prompt_mode": "stdin",
+      "model_flag": "-m",
+      "default_args": ["exec", "--json", "-"],
+      "output_format": "jsonl",
+      "event_type_path": "type",
+      "usage_event_type": "turn.completed",
+      "message_event_type": "agent_message",
+      "message_path": "item.text",
+      "usage_paths": {
+        "tokens_in": "usage.input_tokens",
+        "tokens_cached": "usage.cached_input_tokens",
+        "tokens_out": "usage.output_tokens"
+      },
+      "cached_is_part_of_in": true
+    }
+  }
+}

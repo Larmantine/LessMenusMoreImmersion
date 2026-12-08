@@ -1,0 +1,5 @@
+step_id,model,tool,role,messages,tokens_in,tokens_cached,tokens_out,token_source
+meta-harness-01,claude-fable-5-2,Claude Code desktop,planner+implementer,,,,,unknown
+F1-feedback-01,claude-fable-5-2,Claude Code desktop,planner+implementer,,,,,unknown
+F1-feedback-01,claude-haiku,Claude Code subagent,gatekeeper,1,53823,,,ui
+F1-feedback-01,claude-sonnet,Claude Code subagent,reviewer+gatekeeper,1,68850,,,ui

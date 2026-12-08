@@ -363,3 +363,6 @@ MigrationBackup/
 FodyWeavers.xsd
 # Release archives
 *.zip
+
+# Agent harness
+.claude/hook-state/
