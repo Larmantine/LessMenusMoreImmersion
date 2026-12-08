@@ -134,7 +134,7 @@ namespace LessMenusMoreImmersion.Contacts
         {
             var here = gangLeader.CurrentSettlement;
             var hideouts = Hideout.All
-                .Where(h => h.IsInfested && !h.IsSpotted)
+                .Where(h => h.IsInfested && !h.Settlement.IsVisible)
                 .OrderBy(h => Distance(h.Settlement, here))
                 .Take(HideoutsRevealed)
                 .ToList();
@@ -155,7 +155,6 @@ namespace LessMenusMoreImmersion.Contacts
             {
                 foreach (var hideout in hideouts)
                 {
-                    hideout.IsSpotted = true;
                     hideout.Settlement.IsVisible = true;
                 }
 

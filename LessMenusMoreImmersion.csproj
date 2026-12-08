@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<Version>1.7.1</Version>
+		<Version>1.7.3</Version>
 		<TargetFrameworks>net472;net6</TargetFrameworks>
 		<Platforms>x64</Platforms>
 		<LangVersion>10.0</LangVersion>
@@ -74,6 +74,7 @@
 
 	<!-- Exclude the McmBridge subproject from this project's default globs (legacy). -->
 	<ItemGroup>
+		<Compile Remove="tests\**\*" />
 		<Compile Remove="McmBridge\**\*" />
 		<None Remove="McmBridge\**\*" />
 		<Content Remove="McmBridge\**\*" />

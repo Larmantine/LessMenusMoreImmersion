@@ -2890,30 +2890,41 @@ namespace LessMenusMoreImmersion.Behaviors
             var handler = mission?.GetMissionBehavior<MissionFightHandler>();
             if (foes.Count == 0 || handler == null || handler.IsThereActiveFight() || Agent.Main == null || !Agent.Main.IsActive()) return false;
 
-            // Tougher the bigger your name: more health per level of yours.
-            float mult = Math.Min(2.2f, 0.8f + healthPerLevel * Hero.MainHero.Level);
-            foreach (var f in foes)
+            var equipment = mission!.GetMissionBehavior<FistfightEquipment>();
+            if (equipment == null) mission.AddMissionBehavior(equipment = new FistfightEquipment());
+            try
             {
-                f.SetMortalityState(Agent.MortalityState.Mortal);
-                HiredBeatDownPatch.AlsoGuarded.Remove(f);
-                StripWeapons(f, null);
-                f.HealthLimit *= mult;
-                f.Health = f.HealthLimit;
-            }
-            var stash = new MissionEquipment();
-            StripWeapons(Agent.Main, stash);
-            if (Instance is StreetEventsBehavior me) { me._streetFight = true; me._streetFightIn = Settlement.CurrentSettlement; }
-            LmmiLog.Info($"Street: fistfight — you against {foes.Count} ({string.Join(", ", foes.Select(f => $"{f.Name} {f.HealthLimit:0} hp"))}), health ×{mult:0.00}.");
-
-            handler.StartCustomFight(new List<Agent> { Agent.Main }, foes, dropWeapons: false, isItemUseDisabled: false,
-                won =>
+                // Tougher the bigger your name: more health per level of yours.
+                float mult = Math.Min(2.2f, 0.8f + healthPerLevel * Hero.MainHero.Level);
+                foreach (var f in foes)
                 {
-                    try { ReturnWeapons(stash); } catch (Exception ex) { LmmiLog.Error("Street: ReturnWeapons threw", ex); }
-                    if (Instance is StreetEventsBehavior me2) me2._streetFight = false;
-                    if (Agent.Main != null && Agent.Main.IsActive()) Instance?.QueueCalm(Agent.Main.Position);
-                    onEnd(won);
-                });
-            return true;
+                    f.SetMortalityState(Agent.MortalityState.Mortal);
+                    HiredBeatDownPatch.AlsoGuarded.Remove(f);
+                    Release(f); // End staged approach/chase movement before native combat takes over.
+                    f.HealthLimit *= mult;
+                    f.Health = f.HealthLimit;
+                }
+                equipment.Begin(handler, Agent.Main, foes);
+                if (Instance is StreetEventsBehavior me) { me._streetFight = true; me._streetFightIn = Settlement.CurrentSettlement; }
+                LmmiLog.Info($"Street: fistfight — you against {foes.Count} ({string.Join(", ", foes.Select(f => $"{f.Name} {f.HealthLimit:0} hp"))}), health ×{mult:0.00}.");
+
+                handler.StartCustomFight(new List<Agent> { Agent.Main }, foes, dropWeapons: false, isItemUseDisabled: true,
+                    won =>
+                    {
+                        equipment.Restore();
+                        if (Instance is StreetEventsBehavior me2) me2._streetFight = false;
+                        if (Agent.Main != null && Agent.Main.IsActive()) Instance?.QueueCalm(Agent.Main.Position);
+                        onEnd(won);
+                    });
+                return true;
+            }
+            catch (Exception ex)
+            {
+                equipment.Restore();
+                if (Instance is StreetEventsBehavior me) me._streetFight = false;
+                LmmiLog.Error("Street: fistfight could not start", ex);
+                return false;
+            }
         }
 
         // ---- You hit someone in a scene: it's your fight now ----
@@ -3003,17 +3014,6 @@ namespace LessMenusMoreImmersion.Behaviors
             agent.TryToSheathWeaponInHand(Agent.HandIndex.MainHand, Agent.WeaponWieldActionType.Instant);
             for (var i = EquipmentIndex.WeaponItemBeginSlot; i < EquipmentIndex.NumAllWeaponSlots; i++)
                 if (!agent.Equipment[i].IsEmpty) agent.RemoveEquippedWeapon(i);
-        }
-
-        private static void ReturnWeapons(MissionEquipment stash)
-        {
-            var main = Agent.Main;
-            if (main == null || !main.IsActive()) return;
-            for (var i = EquipmentIndex.WeaponItemBeginSlot; i < EquipmentIndex.NumAllWeaponSlots; i++)
-            {
-                var w = stash[i];
-                if (!w.IsEmpty && main.Equipment[i].IsEmpty) main.EquipWeaponWithNewEntity(i, ref w);
-            }
         }
 
         private void OnRescueFightEnd(Scene sc, bool won)

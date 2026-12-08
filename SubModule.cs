@@ -6,6 +6,7 @@ using LessMenusMoreImmersion.Settings;
 using System;
 using System.Reflection;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
@@ -100,7 +101,7 @@ namespace LessMenusMoreImmersion
                     starter.AddBehavior(new DisableMenuBehavior());
                     starter.AddBehavior(new CustomVillageMenuBehavior());
                     starter.AddBehavior(new CustomRecruitmentMenuBehavior());
-                    starter.AddModel(new CustomSettlementAccessModel());
+                    starter.AddModel<SettlementAccessModel>(new CustomSettlementAccessModel());
                     starter.AddBehavior(new AltOverlayBlockerBehavior());
                     starter.AddBehavior(new ContactsBehavior());
                     starter.AddBehavior(new ArrivalScenesBehavior());

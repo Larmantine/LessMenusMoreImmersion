@@ -405,10 +405,9 @@ namespace LessMenusMoreImmersion.Behaviors
             try
             {
                 var at = s.GatePosition;
-                var lair = Settlement.All.Where(x => x.IsHideout && x.Hideout != null && x.Hideout.IsInfested && !x.Hideout.IsSpotted && x.Position.Distance(at) < 120f)
+                var lair = Settlement.All.Where(x => x.IsHideout && x.Hideout != null && x.Hideout.IsInfested && !x.IsVisible && x.Position.Distance(at) < 120f)
                     .OrderBy(x => x.Position.Distance(at)).FirstOrDefault();
                 if (lair == null) return;
-                lair.Hideout.IsSpotted = true;
                 lair.IsVisible = true;
                 CampaignEventDispatcher.Instance?.OnHideoutSpotted(MobileParty.MainParty.Party, lair.Party);
                 InformationManager.DisplayMessage(new InformationMessage(new TextObject("{=lmmi_court_lair_marked}Your riders find where the bandits lair, and mark it on your map.").ToString(), Colors.Yellow));

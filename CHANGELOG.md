@@ -5,6 +5,19 @@ All notable changes to **Less Menus, More Immersion** are documented in this fil
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project loosely adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.3] - 2026-11-19
+
+### Fixed
+- Companions and other fighters joining LMMI fistfights are temporarily disarmed, including followers already in the scene and late arrivals. Surviving participants regain their original weapons when the fight ends or the scene closes.
+- Weapon pickups and item use are disabled during LMMI fistfights; each participant's previous setting is restored afterward.
+- Street attackers stop their staged approach/chase movement before fistfights hand control to the native combat AI.
+
+## [1.7.2] - 2026-11-13
+
+### Fixed
+- Updated bandit hideout discovery to use the map visibility state in Bannerlord 1.5.7.
+- Preserved War Sails 1.3.7 settlement access rules for ports and naval storyline locations.
+
 ## [1.7.1] - 2026-11-09
 
 ### Added

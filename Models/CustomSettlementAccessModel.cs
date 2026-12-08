@@ -1,7 +1,7 @@
 ﻿using LessMenusMoreImmersion.Behaviors;
 using LessMenusMoreImmersion.Constants;
 using TaleWorlds.CampaignSystem;
-using TaleWorlds.CampaignSystem.GameComponents;
+using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Localization;
 using TaleWorlds.MountAndBlade;
@@ -11,8 +11,17 @@ namespace LessMenusMoreImmersion.Models
     /// <summary>
     /// Custom settlement access model to control player actions based on settlement access.
     /// </summary>
-    public class CustomSettlementAccessModel : DefaultSettlementAccessModel
+    public class CustomSettlementAccessModel : SettlementAccessModel
     {
+        public override void CanMainHeroEnterSettlement(Settlement settlement, out AccessDetails accessDetails)
+            => BaseModel.CanMainHeroEnterSettlement(settlement, out accessDetails);
+
+        public override void CanMainHeroEnterLordsHall(Settlement settlement, out AccessDetails accessDetails)
+            => BaseModel.CanMainHeroEnterLordsHall(settlement, out accessDetails);
+
+        public override void CanMainHeroEnterDungeon(Settlement settlement, out AccessDetails accessDetails)
+            => BaseModel.CanMainHeroEnterDungeon(settlement, out accessDetails);
+
         /// <summary>
         /// Determines whether the main hero can perform a specific action in the settlement.
         /// </summary>
@@ -39,7 +48,7 @@ namespace LessMenusMoreImmersion.Models
                 }
                 else
                 {
-                    return base.CanMainHeroDoSettlementAction(settlement, settlementAction, out shouldBeDisabled, out disabledText);
+                    return BaseModel.CanMainHeroDoSettlementAction(settlement, settlementAction, out shouldBeDisabled, out disabledText);
                 }
             }
 
@@ -58,11 +67,11 @@ namespace LessMenusMoreImmersion.Models
                     else
                     {
                         // Has arrangement - allow recruitment
-                        return base.CanMainHeroDoSettlementAction(settlement, settlementAction, out shouldBeDisabled, out disabledText);
+                        return BaseModel.CanMainHeroDoSettlementAction(settlement, settlementAction, out shouldBeDisabled, out disabledText);
                     }
                 }
                 // If recruitment behavior not found, allow base implementation
-                return base.CanMainHeroDoSettlementAction(settlement, settlementAction, out shouldBeDisabled, out disabledText);
+                return BaseModel.CanMainHeroDoSettlementAction(settlement, settlementAction, out shouldBeDisabled, out disabledText);
             }
 
             // Handle 'Trade' action: disable unless the marketplace has been discovered.
@@ -88,7 +97,7 @@ namespace LessMenusMoreImmersion.Models
             }
 
             // For all other actions, use the base implementation
-            return base.CanMainHeroDoSettlementAction(settlement, settlementAction, out shouldBeDisabled, out disabledText);
+            return BaseModel.CanMainHeroDoSettlementAction(settlement, settlementAction, out shouldBeDisabled, out disabledText);
         }
 
         /// <summary>
@@ -105,26 +114,14 @@ namespace LessMenusMoreImmersion.Models
             disabledText = null;
 
             var behaviorInstance = Campaign.Current?.GetCampaignBehavior<DisableMenuBehavior>();
-            if (behaviorInstance == null)
-                return base.CanMainHeroAccessLocation(settlement, locationId, out disableOption, out disabledText);
-
-            // "center" (take a walk) is always open — delegate to base.
-            if (locationId == "center")
-                return base.CanMainHeroAccessLocation(settlement, locationId, out disableOption, out disabledText);
-
-            // "port" (Warsails DLC) — return true directly; base game locks ports
-            // and calling base bypasses DLC access models like Warsails.
-            if (locationId == "port")
-            {
-                disableOption = false;
-                disabledText = null;
-                return true;
-            }
+            // The game's active model handles the War Sails port and storyline restrictions.
+            if (behaviorInstance == null || locationId == "center" || locationId == "port")
+                return BaseModel.CanMainHeroAccessLocation(settlement, locationId, out disableOption, out disabledText);
 
             // Inside an active mission all doors are physically open — don't add a
             // menu-level tooltip that would contradict what the player can see.
             if (Mission.Current != null && Mission.Current.Scene != null)
-                return base.CanMainHeroAccessLocation(settlement, locationId, out disableOption, out disabledText);
+                return BaseModel.CanMainHeroAccessLocation(settlement, locationId, out disableOption, out disabledText);
 
             // --- Per-feature access (dynamic discovery system) ---
             // If this location is mapped to a feature, gate on that feature only.
@@ -136,7 +133,7 @@ namespace LessMenusMoreImmersion.Models
                     disabledText = new TextObject("{=lmmi_undiscovered}You haven't discovered this part of the settlement yet.");
                     return false;
                 }
-                return base.CanMainHeroAccessLocation(settlement, locationId, out disableOption, out disabledText);
+                return BaseModel.CanMainHeroAccessLocation(settlement, locationId, out disableOption, out disabledText);
             }
 
             // --- Fallback: unmapped locations still require full settlement access ---
@@ -147,7 +144,7 @@ namespace LessMenusMoreImmersion.Models
                 return false;
             }
 
-            return base.CanMainHeroAccessLocation(settlement, locationId, out disableOption, out disabledText);
+            return BaseModel.CanMainHeroAccessLocation(settlement, locationId, out disableOption, out disabledText);
         }
 
         /// <summary>
@@ -163,7 +160,7 @@ namespace LessMenusMoreImmersion.Models
 
             if (behaviorInstance == null)
             {
-                return base.IsRequestMeetingOptionAvailable(settlement, out disableOption, out disabledText);
+                return BaseModel.IsRequestMeetingOptionAvailable(settlement, out disableOption, out disabledText);
             }
 
             if (!behaviorInstance.HasAccessToSettlement(settlement))
@@ -173,7 +170,7 @@ namespace LessMenusMoreImmersion.Models
                 return false;
             }
 
-            return base.IsRequestMeetingOptionAvailable(settlement, out disableOption, out disabledText);
+            return BaseModel.IsRequestMeetingOptionAvailable(settlement, out disableOption, out disabledText);
         }
     }
 }

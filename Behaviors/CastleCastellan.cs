@@ -202,8 +202,8 @@ namespace LessMenusMoreImmersion.Behaviors
                     .SetTextVariable("DEMONYM", CultureWords.Demonym(Hero.MainHero.Culture));
             else
             {
-                if (!lair.Hideout.IsSpotted) lairToMark = lair;
-                lairLine = new TextObject(lair.Hideout.IsSpotted
+                if (!lair.IsVisible) lairToMark = lair;
+                lairLine = new TextObject(lair.IsVisible
                         ? "{=lmmi_castle_bandits_lair_known}Their lair's {DIRECTION} of here, in the wilds near {PLACE}. You'll know the place."
                         : "{=lmmi_castle_bandits_lair}Their lair's {DIRECTION} of here, in the wilds near {PLACE}. I'll mark it on your map — burn it out and the garrison will drink to you.")
                     .SetTextVariable("DIRECTION", Direction(at, lair.Position))
@@ -217,8 +217,7 @@ namespace LessMenusMoreImmersion.Behaviors
         {
             try
             {
-                if (lair.Hideout == null || lair.Hideout.IsSpotted) return;
-                lair.Hideout.IsSpotted = true;
+                if (lair.Hideout == null || lair.IsVisible) return;
                 lair.IsVisible = true;
                 CampaignEventDispatcher.Instance?.OnHideoutSpotted(MobileParty.MainParty.Party, lair.Party);
                 var msg = new TextObject("{=lmmi_castle_lair_marked}The castellan marks a bandit lair on your map.");
