@@ -466,33 +466,10 @@ namespace LessMenusMoreImmersion.Behaviors
                 (aside ??= new List<Agent>()).Add(a);
             }
             if (aside == null) return;
-            foreach (var a in aside)
-            {
-                try
-                {
-                    if (!b.Benched.ContainsKey(a))
-                    {
-                        b.Benched[a] = a.Team;
-                        LmmiLog.Info($"Castle: {a.Name} stands aside for the bout.");
-                    }
-                    // A team of no side, built the way the fight handler itself rebuilds teams after a fight.
-                    a.SetTeam(new Team(MBTeam.InvalidTeam, BattleSideEnum.None, mission), true);
-                    a.SetWatchState(Agent.WatchState.Patrolling);
-                    a.InvalidateTargetAgent();
-                }
-                catch (Exception ex) { LmmiLog.Error("Castle: standing a companion aside threw", ex); }
-            }
+            foreach (var a in aside) FightBench.StandAside(mission, a, b.Benched);
         }
 
-        private static void Unbench(Bout b)
-        {
-            foreach (var kv in b.Benched)
-            {
-                try { if (kv.Key.IsActive()) kv.Key.SetTeam(kv.Value, true); }
-                catch (Exception ex) { LmmiLog.Error("Castle: bringing a companion back threw", ex); }
-            }
-            b.Benched.Clear();
-        }
+        private static void Unbench(Bout b) => FightBench.ComeBack(b.Benched);
 
         private void TickBout(Mission mission)
         {

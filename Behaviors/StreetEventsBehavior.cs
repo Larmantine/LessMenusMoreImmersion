@@ -2883,8 +2883,8 @@ namespace LessMenusMoreImmersion.Behaviors
             }
         }
 
-        /// <summary>You against them, fists only (vanilla's StartCustomFight); false if it couldn't start.</summary>
-        internal static bool Fistfight(List<Agent> foes, float healthPerLevel, Action<bool> onEnd)
+        /// <summary>You against them (vanilla's StartCustomFight), fought by the street brawl rules; false if it couldn't start.</summary>
+        internal static bool Fistfight(List<Agent> foes, float healthPerLevel, Action<bool> onEnd, bool sparring = false)
         {
             var mission = Mission.Current;
             var handler = mission?.GetMissionBehavior<MissionFightHandler>();
@@ -2904,14 +2904,20 @@ namespace LessMenusMoreImmersion.Behaviors
                     f.HealthLimit *= mult;
                     f.Health = f.HealthLimit;
                 }
-                equipment.Begin(handler, Agent.Main, foes);
+                // Sparring in camp is always fists with everyone in; the rules and the stance are for the street.
+                var rules = sparring ? BrawlRules.Fists : BrawlRulesMath.FromSetting(LmmiSettingsProvider.BrawlRules);
+                bool companionsJoin = sparring || BrawlStance.CompanionsJoin;
+                var benched = new Dictionary<Agent, Team>();
+                equipment.Begin(handler, Agent.Main, foes, rules, companionsJoin, BrawlArms.Give,
+                    a => FightBench.StandAside(mission, a, benched), () => FightBench.ComeBack(benched));
                 if (Instance is StreetEventsBehavior me) { me._streetFight = true; me._streetFightIn = Settlement.CurrentSettlement; }
-                LmmiLog.Info($"Street: fistfight — you against {foes.Count} ({string.Join(", ", foes.Select(f => $"{f.Name} {f.HealthLimit:0} hp"))}), health ×{mult:0.00}.");
+                LmmiLog.Info($"Street: fistfight — you against {foes.Count} ({string.Join(", ", foes.Select(f => $"{f.Name} {f.HealthLimit:0} hp"))}), health ×{mult:0.00}, rules {rules}, companions {(companionsJoin ? "join" : "stand aside")}.");
 
-                handler.StartCustomFight(new List<Agent> { Agent.Main }, foes, dropWeapons: false, isItemUseDisabled: true,
+                handler.StartCustomFight(new List<Agent> { Agent.Main }, foes, dropWeapons: false, isItemUseDisabled: rules == BrawlRules.Fists,
                     won =>
                     {
                         equipment.Restore();
+                        if (rules == BrawlRules.Steel) CountTheDead(foes, rules);
                         if (Instance is StreetEventsBehavior me2) me2._streetFight = false;
                         if (Agent.Main != null && Agent.Main.IsActive()) Instance?.QueueCalm(Agent.Main.Position);
                         onEnd(won);
@@ -2925,6 +2931,25 @@ namespace LessMenusMoreImmersion.Behaviors
                 LmmiLog.Error("Street: fistfight could not start", ex);
                 return false;
             }
+        }
+
+        /// <summary>Steel kills: each death costs standing in the town and adds to your crime rating.</summary>
+        private static void CountTheDead(List<Agent> foes, BrawlRules rules)
+        {
+            try
+            {
+                int dead = foes.Count(f => f.State == AgentState.Killed);
+                var settlement = Settlement.CurrentSettlement;
+                if (dead == 0 || settlement == null) return;
+                float standing = BrawlRulesMath.StandingCost(rules, dead), crime = BrawlRulesMath.CrimeCost(rules, dead);
+                TownStandingBehavior.Adjust(settlement, standing, "blood in the street");
+                if (settlement.MapFaction != null) ChangeCrimeRatingAction.Apply(settlement.MapFaction, crime);
+                InformationManager.DisplayMessage(new InformationMessage(
+                    new TextObject("{=lmmi_brawl_blood}Blood in the street: {DEAD} dead. {SETTLEMENT} will remember it, and so will the watch.")
+                        .SetTextVariable("DEAD", dead).SetTextVariable("SETTLEMENT", settlement.Name).ToString(), Colors.Yellow));
+                LmmiLog.Info($"Street: {dead} dead in a steel brawl at {settlement.Name}: standing {standing:0}, crime +{crime:0}.");
+            }
+            catch (Exception ex) { LmmiLog.Error("Street: counting the dead threw", ex); }
         }
 
         // ---- You hit someone in a scene: it's your fight now ----
@@ -3247,6 +3272,8 @@ namespace LessMenusMoreImmersion.Behaviors
                 AddThanksDialogs(starter);
                 AddWatchDialogs(starter);
                 AddAftercareMenus(starter);
+                try { BrawlStance.AddDialogs(starter); }
+                catch (Exception ex) { LmmiLog.Error("StreetEventsBehavior: failed to register brawl stance dialogs", ex); }
 
                 _talkDownMen.Register(starter);
                 _talkDownMen.AddLeave(starter, "{=lmmi_street_confront_leave}...Never mind.", "lmmi_street_confront_left",

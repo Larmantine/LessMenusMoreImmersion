@@ -46,3 +46,26 @@ T2 - Accepted on evidence, owner to confirm - planner, 2026-12-08
 
 ### Reason
 A player asked for events without locks (N7). The market analysis (section 7) found no complete switch. The default keeps the mod's design.
+
+## D-005 - Owner answers of 2026-12-08
+
+T2 - Accepted - owner, 2026-12-08 ("yes to all, faces first, just dont test")
+
+### Choice
+1. D-002 roles stand. D-003: release 1.8 "Faces" comes first, starting with slice S1 (brawl rules). D-004 stands.
+2. Commit as three commits on `beingKnown` (done: 8cbeec2, 400d1c0, 6a19516). Not pushed.
+3. No in-game test and no deploy for now.
+
+### Reason
+Owner decision.
+
+## D-006 - What a steel brawl costs
+
+T2 - Proposed - planner, 2026-12-08 (owner to confirm; built as written, off by default)
+
+### Choice
+1. Deaths happen only under `BrawlRules` = steel. Each death: -2 town standing and +5 crime rating, crime capped at 30 per fight.
+2. The watch does not join a steel brawl in this slice.
+
+### Reason
+The option was asked for by a player (N6). Costs keep fists the sensible default. Two constants in `Behaviors/BrawlRules.cs`.

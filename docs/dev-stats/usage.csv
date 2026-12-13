@@ -3,3 +3,8 @@ meta-harness-01,claude-fable-5-2,Claude Code desktop,planner+implementer,,,,,unk
 F1-feedback-01,claude-fable-5-2,Claude Code desktop,planner+implementer,,,,,unknown
 F1-feedback-01,claude-haiku,Claude Code subagent,gatekeeper,1,53823,,,ui
 F1-feedback-01,claude-sonnet,Claude Code subagent,reviewer+gatekeeper,1,68850,,,ui
+S1-brawl-01,gpt-6.2-sol,Codex CLI,reviewer,,,,,unknown
+S1-brawl-01,claude-fable-5-2,Claude Code desktop,planner,,,,,unknown
+S1-brawl-01,claude-haiku,Claude Code subagent,gatekeeper,1,54023,,,ui
+S1-brawl-01,claude-sonnet,Claude Code subagent,implementer+tests,1,105499,,,ui
+S1-brawl-01,claude-opus,Claude Code subagent,reviewer,1,85277,,,ui

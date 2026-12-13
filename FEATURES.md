@@ -259,6 +259,22 @@ from), punch one of the men around the girl, or knock the fleeing thief down.
 | **The crooked watchman** | one of the watch "fining" someone for nothing, with no other guard in sight | **pay the "fine"** (40) · **talk him down** (Honor/Leadership, Calculating/Roguery, Mercy/Charm; fail and he carries on, +1 for trying) · **"Hands off him."** — a fistfight with the watch: win and he slinks off (crime +5; he won't report it, but he'll know your face), lose and it's a 100 fine or crime · back down | he pockets the coin |
 | **A cutpurse** | a street kid or a beggar who's just lifted a purse, loitering nearby | **Chase him**: he runs only once you've finished talking, outlined in red. Catch him and return the purse, call the guard (a guard walks him off), or [Roguery] split it with him · **[Roguery 60+]** stare him down and he drops it · cover her rent (50) · shrug | He strolls off with it |
 
+### Brawl rules, and your companions
+
+Street brawls are fought with fists unless you say otherwise (MCM → the street events group, "Brawl rules"):
+
+| Rules | What it means |
+|---|---|
+| **Fists** (default) | everyone's weapons are put away and given back after; nobody dies |
+| **Clubs** | everyone, you included, fights with a wooden weapon; nobody dies; your own weapons come back after |
+| **Steel** | everyone fights with what they carry (the unarmed grab a hatchet, sickle or hammer); people die. Each death costs you 2 standing in the town and adds 5 to your crime rating (at most 30 per fight) |
+
+Companions who followed you in join the brawl under the same rules. To keep them out, turn off "Companions join street
+brawls" in MCM, or tell one of them in the scene: **"If there's trouble here, stay out of it."** (and **"...back me up."**
+to change your mind). What you say holds until you leave the settlement. A companion who stands aside is not attacked.
+
+Castle yard bouts are always one on one, and sparring in camp is always fists.
+
 ### Village trouble
 
 Villages get their own kind of trouble (and the watch, the moneylenders and the crooked guard stay in town):

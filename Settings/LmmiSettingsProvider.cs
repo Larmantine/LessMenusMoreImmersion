@@ -33,6 +33,8 @@ namespace LessMenusMoreImmersion.Settings
         public const bool DefaultEnableStreetEvents = true;
         public const int DefaultCrowdDensityPercent = 200;
         public const int DefaultStreetAmbushPercent = 30;
+        public const int DefaultBrawlRules = 0;
+        public const bool DefaultCompanionsJoinBrawls = true;
         public const int DefaultStreetEventChancePercent = 70;
         public const bool DefaultEnableHiredSwords = true;
         public const bool DefaultAllowPlayerExecution = true;
@@ -73,6 +75,8 @@ namespace LessMenusMoreImmersion.Settings
             _values["EnableStreetEvents"] = DefaultEnableStreetEvents;
             _values["CrowdDensityPercent"] = DefaultCrowdDensityPercent;
             _values["StreetAmbushPercent"] = DefaultStreetAmbushPercent;
+            _values["BrawlRules"] = DefaultBrawlRules;
+            _values["CompanionsJoinBrawls"] = DefaultCompanionsJoinBrawls;
             _values["StreetEventChancePercent"] = DefaultStreetEventChancePercent;
             _values["EnableHiredSwords"] = DefaultEnableHiredSwords;
             _values["AllowPlayerExecution"] = DefaultAllowPlayerExecution;
@@ -113,6 +117,8 @@ namespace LessMenusMoreImmersion.Settings
         public static bool EnableStreetEvents => Get<bool>("EnableStreetEvents");
         public static int CrowdDensityPercent => Get<int>("CrowdDensityPercent");
         public static int StreetAmbushPercent => Get<int>("StreetAmbushPercent");
+        public static int BrawlRules => Get<int>("BrawlRules");
+        public static bool CompanionsJoinBrawls => Get<bool>("CompanionsJoinBrawls");
         public static int StreetEventChancePercent => Get<int>("StreetEventChancePercent");
         public static bool EnableHiredSwords => Get<bool>("EnableHiredSwords");
         public static bool AllowPlayerExecution => Get<bool>("AllowPlayerExecution");
@@ -363,6 +369,26 @@ namespace LessMenusMoreImmersion.Settings
                         v => Set("StreetAmbushPercent", v)),
                     b => b.SetOrder(order++)
                         .SetHintText("The base chance that a plea for help is bait: the same plea and the same scene, until you get there and toughs close in. Higher for a foreigner where your people are resented and for a known soft touch; lower for a famous name, and for a while after a setup in that town. 0 = never."));
+
+                group.AddInteger(
+                    "BrawlRules",
+                    "Street brawl rules (0 fists, 1 clubs, 2 steel)",
+                    minValue: 0,
+                    maxValue: 2,
+                    new MCM.Common.ProxyRef<int>(
+                        () => Get<int>("BrawlRules"),
+                        v => Set("BrawlRules", v)),
+                    b => b.SetOrder(order++)
+                        .SetHintText("How street brawls are fought. 0 = fists (default). 1 = clubs: everyone gets a wooden weapon, nobody dies. 2 = steel: everyone fights with what they carry, people die, and each death costs you standing in the town and adds to your crime rating. Castle bouts and camp sparring keep their own rules."));
+
+                group.AddBool(
+                    "CompanionsJoinBrawls",
+                    "Companions join street brawls",
+                    new MCM.Common.ProxyRef<bool>(
+                        () => Get<bool>("CompanionsJoinBrawls"),
+                        v => Set("CompanionsJoinBrawls", v)),
+                    b => b.SetOrder(order++)
+                        .SetHintText("ON (default): companions who follow you into a settlement join your street brawls, under the same rules. OFF: they stand aside. You can also tell a companion in the scene; that lasts until you leave the settlement."));
 
                 group.AddInteger(
                     "StreetEventChancePercent",

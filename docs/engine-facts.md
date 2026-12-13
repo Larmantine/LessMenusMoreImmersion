@@ -41,3 +41,10 @@ Each fact was checked in the game or its assemblies. Add a fact only with its ev
 
 - Whether our fistfights behave under RBM (Realistic Battle Mod). A player reports very high punch damage.
 - Whether the Procedural Scenes bridge sets the coordinates the generator reads.
+- Whether a fighter cut down in a town street fight ends as `AgentState.Killed` or only unconscious. The steel brawl costs count `Killed` only.
+- Whether a companion taken off the player's team stays off it for a whole street fight (castle bouts re-check every tick; street brawls bench once).
+
+## Tools (checked 2026-12-08)
+
+- Codex CLI 0.162.1 with the ChatGPT account refuses its configured default model `gpt-6.2-sol` ("not supported when using Codex with a ChatGPT account"). Evidence: `artifacts/agent-runs/20261208T181833Z-63136-S1-brawl-01-codex.out`. Until the owner names a working model, reviews run on a fresh Claude subagent of a different model than the coder.
+- Game item ids that exist in 1.5.7 data: `wooden_sword_t1`, `wooden_2hsword_t1`, `practice_spear_t1`, `peasant_hatchet_1_t1`, `peasant_sickle_1_t1`, `peasant_hammer_1_t1`, `peasant_pitchfork_1_t1`, `peasant_maul_t1`.

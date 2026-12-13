@@ -819,7 +819,7 @@ namespace LessMenusMoreImmersion.Behaviors
                         if (foe.IsActive()) camp.Resettle(foe);
                     }
                     catch (Exception ex) { LmmiLog.Error("Camp: bout end threw", ex); }
-                }))
+                }, sparring: true))
                 LmmiLog.Info("Camp: the bout couldn't start.");
         }
 

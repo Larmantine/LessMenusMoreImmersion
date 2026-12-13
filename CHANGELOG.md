@@ -5,6 +5,14 @@ All notable changes to **Less Menus, More Immersion** are documented in this fil
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project loosely adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — 1.8 "Faces" (in progress)
+
+Built, not yet checked in game. Plan: `docs/roadmap.md`.
+
+### Added
+- **Brawl rules** (MCM, street events): fists (default, as before), clubs (everyone fights with a wooden weapon, nobody dies) or steel (everyone fights with what they carry, people die, and each death costs 2 standing in the town and adds 5 crime rating, at most 30 per fight). Castle bouts and camp sparring keep their own rules.
+- **Companions take a side.** MCM "Companions join street brawls" (on by default), or tell a companion in the scene to stay out of it or to back you up; that holds until you leave the settlement. A companion who stands aside is neither a fighter nor a target.
+
 ## [Unreleased] — 1.7.4
 
 Built, not yet checked in game. From player reports on Nexus (`docs/notes/nexus-feedback.md`).

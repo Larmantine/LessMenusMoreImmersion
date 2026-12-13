@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Behaviors/FistfightEquipment.cs" Link="FistfightEquipment.cs" />
+    <Compile Include="../../Behaviors/BrawlRules.cs" Link="BrawlRules.cs" />
   </ItemGroup>
 </Project>

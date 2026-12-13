@@ -2176,6 +2176,13 @@
 		<string id="lmmi_castle_scorn_3" text="A {DEMONYM}. The keep's not a market. What do you want?" />
 		<string id="lmmi_castle_spar_begin_2" text="Clear the ring! Fists up — first to hit the dirt loses." />
 		<string id="lmmi_castle_spar_begin_3" text="Make room, you lot! Let's see what our guest is made of." />
+		<string id="lmmi_brawl_blood" text="Blood in the street: {DEAD} dead. {SETTLEMENT} will remember it, and so will the watch." />
+		<string id="lmmi_brawl_stance_out" text="If there's trouble here, stay out of it." />
+		<string id="lmmi_brawl_stance_out_resp" text="As you say. I'll keep my hands to myself." />
+		<string id="lmmi_brawl_stance_out_resp_2" text="If you're sure. I'll watch from the side." />
+		<string id="lmmi_brawl_stance_in" text="If there's trouble here, back me up." />
+		<string id="lmmi_brawl_stance_in_resp" text="Gladly. I was hoping you'd say that." />
+		<string id="lmmi_brawl_stance_in_resp_2" text="With you, then. Whatever comes." />
 		<string id="lmmi_castle_spar_champion_2" text="Three for three! Somebody fetch a cup for the champion of the yard! ...And no more wagers from you this week." />
 		<string id="lmmi_castle_spar_champion_3" text="Ha! All three of them! The yard's yours — but my purse is closed to you for a week." />
 		<string id="lmmi_castle_spar_champion_again_2" text="All three, again! Are you sure you don't want a post here?" />
